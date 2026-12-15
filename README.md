@@ -14,7 +14,7 @@ A native macOS application that aggregates FT8/FT4 spots from multiple WSJT-X/JT
 - **Multiple UDP Sources** — Connect to several WSJT-X/JTDX instances simultaneously
 - **DX Cluster Nodes** — Telnet DX cluster servers with auto-authentication and **auto-reconnect** (10s → 30s → 60s → 120s → 5 min backoff)
 - **Honest connection status** — per-node badge turns green only when the session is *proven live* (login acknowledged or spots actually arriving), yellow while TCP is up but unproven, with a live **spot count + "last spot" age**; a watchdog recycles sessions that connect but never log in, or go silent for 15 min
-- **ClubLog Integration** — Download your log and highlight spots for **New DXCC / New Slot / New Band / New Mode** (configurable). A `KG4` call with a one- or three-letter suffix (`KG4R`, `KG4OJT`) is a US station, not Guantanamo Bay; only `KG4` + two letters (`KG4AB`) is Guantanamo. (On `main`, not yet released.)
+- **ClubLog Integration** — Download your log and highlight spots for **New DXCC / New Slot / New Band / New Mode** (configurable). A `KG4` call with a one- or three-letter suffix (`KG4R`, `KG4OJT`) is a US station, not Guantanamo Bay; only `KG4` + two letters (`KG4AB`) is Guantanamo. (Since v1.8.11.)
 - **LoTW User Marker** — Green dot after callsigns of known LoTW uploaders (downloaded from ARRL directly)
 - **Beacon Detection** — NCDXF/IBP + national beacon database; `/B` `/BCN` suffix handling; no false alerts
 - **Digital modes grouped as DATA** — FT8/FT4/RTTY/JT65/PSK/MSK144 etc. share one DXCC slot, matching award rules
@@ -157,9 +157,9 @@ cat > DXClusterAggregator.app/Contents/Info.plist << 'EOF'
     <key>CFBundleIdentifier</key>
     <string>com.vu2cpl.dxclusteraggregator</string>
     <key>CFBundleVersion</key>
-    <string>1.8.10</string>
+    <string>1.8.11</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.8.10</string>
+    <string>1.8.11</string>
     <key>CFBundleExecutable</key>
     <string>DXClusterAggregator</string>
     <key>CFBundlePackageType</key>

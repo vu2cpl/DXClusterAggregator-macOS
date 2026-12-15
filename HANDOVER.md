@@ -4,7 +4,8 @@ Cold-start doc for picking this project back up. If you read only one file
 to get oriented, read this one. Pairs with `README.md` (end-user facing) and
 the in-app About line.
 
-**Current version:** v1.8.10 (2026-11-15 — no callsign starts with Q, so
+**Current version:** v1.8.11 (2026-12-15 — a `KG4` 2×1 or 2×3 call is the
+USA, not Guantanamo Bay; v1.8.10 on 2026-11-15: no callsign starts with Q, so
 free text like `QSLCARD73` is never relayed as a call; v1.8.9 on 2026-10-28:
 a spot with no callsign is never
 rebroadcast as `UNKNOWN`, from a decoder or a cluster node; v1.8.8 on
@@ -23,7 +24,7 @@ a 403) were both worth fixing in the fallback. v1.8.6 adds the update
 check shared by all five VU2CPL Swift apps. The release pipeline
 (`./notarize.sh`) remains fully scripted, fixed for Swift 6.4 on 2026-10-09.
 
-**Last updated:** 2026-11-15 (v1.8.10 released and installed: no callsign starts with Q)
+**Last updated:** 2026-12-15 (v1.8.11 released: KG4 2×1 / 2×3 calls are the USA; the installed app is still 1.8.10)
 **Repo:** https://github.com/vu2cpl/DXClusterAggregator-macOS (branch: `main`)
 
 ---
@@ -317,8 +318,9 @@ committed to the repo (see conventions below).
 
 ## Recent history
 
-- **2026-12-15 — KG4 2×1 and 2×3 calls are the USA, not Guantanamo Bay.**
-  On `main`, unreleased. Manoj: *"fix the swift app too"*, after dxca
+- **2026-12-15 (released in v1.8.11) — KG4 2×1 and 2×3 calls are the USA,
+  not Guantanamo Bay.** Merged as #5 (squash `1b6784b`) on Manoj's *"merge
+  and release"*. Manoj: *"fix the swift app too"*, after dxca
   v2.26.1. `DXCCResolver.resolve` sent every `KG4` call to Guantanamo
   (cty.xml's bare `KG4` prefix, ADIF 105). Only `KG4` + two letters is
   Guantanamo; `KG4OJT` (2×3) and `KG4R` (2×1, which raised a false *New
