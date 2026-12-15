@@ -24,7 +24,7 @@ a 403) were both worth fixing in the fallback. v1.8.6 adds the update
 check shared by all five VU2CPL Swift apps. The release pipeline
 (`./notarize.sh`) remains fully scripted, fixed for Swift 6.4 on 2026-10-09.
 
-**Last updated:** 2026-12-15 (v1.8.11 released and installed: KG4 2×1 / 2×3 calls are the USA)
+**Last updated:** 2026-12-15 (cty.xml weekly self-refresh, PR open; v1.8.11 released and installed: KG4 2×1 / 2×3 calls are the USA)
 **Repo:** https://github.com/vu2cpl/DXClusterAggregator-macOS (branch: `main`)
 
 ---
@@ -318,6 +318,33 @@ committed to the repo (see conventions below).
 
 ## Recent history
 
+- **2026-12-15 (unreleased, PR open) — cty.xml refreshes itself weekly.**
+  Manoj: *"check the swift app's cty file too"*, after checking dxca's for
+  the KG4R alert. The cached `cty.xml` here was Club Log's 2026-08-23
+  file, 16 weeks old: 31,355 exceptions against the live file's 31,859.
+  Its KG4 entries matched the live file, so KG4 was not affected. The
+  cause: cty.xml came only with the manual **Refresh from ClubLog** button.
+  `ClubLogConfig.autoRefreshOnStart` and `refreshIntervalHours` exist, but
+  nothing has ever read them. They are left unwired, because they would
+  also pull the log.
+  - `ClubLogClient.refreshCountryFileIfStale` fetches cty.xml alone, never
+    the log, when the file is missing or ≥ 7 days old by mtime (dxca's
+    `cty_refresh_days = 7`). `ContentView` calls it at launch and on a
+    6-hourly timer, then reclassifies the spots on screen. The short tick
+    means a failed attempt is retried the same day. A 403 stays latched.
+    With no key (a source build) it does nothing and keeps the status line
+    quiet.
+  - The cty step of `refresh` moved into `downloadCountryFile`, shared by
+    both paths. One behaviour change: the file is now written only
+    **after** it parses, so a bad body never replaces a good file or
+    resets its age.
+  - Checked: `swift build` and `swift build -c release` clean. A scratch
+    driver checked the staleness boundaries (missing, 6 d, 7 d, 16 weeks),
+    then ran the real refresh with dxca's key against this Mac's cache. It
+    loaded Club Log's 2026-12-14 file (31,859 exceptions), skipped on the
+    second call, and still resolved KG4R → USA, KG4AB → Guantanamo and
+    KG4TJS → Alaska. **That run replaced this Mac's cached cty.xml with the
+    current one.** The installed v1.8.11 does not have the timer.
 - **2026-12-15 — v1.8.11 released** (notarized + stapled, universal),
   carrying the entry below. Manoj: *"merge and release"*.
   https://github.com/vu2cpl/DXClusterAggregator-macOS/releases/tag/v1.8.11 —
