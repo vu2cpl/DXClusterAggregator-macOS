@@ -317,6 +317,22 @@ committed to the repo (see conventions below).
 
 ## Recent history
 
+- **2026-12-15 — KG4 2×1 and 2×3 calls are the USA, not Guantanamo Bay.**
+  On `main`, unreleased. Manoj: *"fix the swift app too"*, after dxca
+  v2.26.1. `DXCCResolver.resolve` sent every `KG4` call to Guantanamo
+  (cty.xml's bare `KG4` prefix, ADIF 105). Only `KG4` + two letters is
+  Guantanamo; `KG4OJT` (2×3) and `KG4R` (2×1, which raised a false *New
+  Band* in dxca that morning) are ordinary US calls. New
+  `DXCCResolver.isUSKG4`, checked after the exact exceptions and before the
+  prefix walk, returns 291 when the USA entity is loaded. The same rule as
+  dxca's `is_us_kg4` (v2.22.1 for 2×3, v2.26.1 for 2×1); closes the open
+  item dxca's HANDOVER carried since 2026-09-22. `swift build` succeeds. A
+  scratch driver against the live cty.xml: `KG4R`, `KG4R/P`, `KG4OJT`,
+  `KG4OJT/4`, `KG4OJT/QRP` → 291; `KG4AB`, `KG44WW`, `KG4/KG4OJT` → 105;
+  `KG4TJS` → 6 (Alaska exception still wins). The six US cases fail on the
+  old file. No test target in the package. The app has no CQ-zone lookup
+  per call, so the zone half of the dxca fix has no counterpart here.
+
 - **2026-11-15 — v1.8.10 released and installed** (notarized + stapled,
   universal), carrying the entry below. Manoj: *"merge and release v2.24.4
   mac app too"*, then *"install it in /Applications"*.

@@ -3,6 +3,9 @@ import Foundation
 /// Maps a callsign to its DXCC entity using data loaded from the ClubLog cty.xml file.
 /// Uses longest-prefix matching; exact-call exceptions take priority.
 class DXCCResolver {
+    /// ADIF id of the United States — where a `KG4` 2×1 or 2×3 call belongs.
+    private static let usa = 291
+
     private var entities: [Int: DXCCEntity] = [:]
     private var exactMap: [String: Int] = [:]     // full call -> DXCC
     private var prefixMap: [String: Int] = [:]    // prefix -> DXCC
@@ -50,7 +53,13 @@ class DXCCResolver {
             return adif > 0 ? adif : nil
         }
 
-        // 2) longest prefix match
+        // 2) the one rule cty.xml does not carry as data: a KG4 2×1 or 2×3
+        //    call is the USA, not Guantanamo Bay (see isUSKG4)
+        if Self.isUSKG4(cleanCall), entities[Self.usa] != nil {
+            return Self.usa
+        }
+
+        // 3) longest prefix match
         for prefix in sortedPrefixes where cleanCall.hasPrefix(prefix) {
             if let adif = prefixMap[prefix] {
                 return adif > 0 ? adif : nil
@@ -78,6 +87,31 @@ class DXCCResolver {
     func entityName(for callsign: String) -> String? {
         guard let adif = resolve(callsign) else { return nil }
         return entities[adif]?.name
+    }
+
+    // MARK: - KG4: Guantanamo Bay or the USA
+
+    /// True for `KG4` plus a one- or three-letter suffix: an ordinary US
+    /// station in call area 4, not Guantanamo Bay.
+    ///
+    /// Only `KG4` with a two-letter suffix (`KG4AB`) is Guantanamo. The FCC
+    /// issues the 2×3 form (`KG4OJT`) to stateside amateurs, and the 2×1 form
+    /// (`KG4R`) to Extra-class vanity applicants. cty.xml has one bare `KG4`
+    /// prefix rule for Guantanamo; ClubLog applies the suffix-length rule in
+    /// its own code, and its exceptions list only the `KG4` calls that are
+    /// somewhere *else* (`KG4TJS` Alaska), never all the ones that are simply
+    /// USA. So a plain prefix walk sends them to Guantanamo, a false New Band
+    /// or New Mode alert. Exceptions still win: `resolve` checks them first.
+    ///
+    /// Takes a normalized call: `KG4OJT/P` qualifies, while `KG4/KG4OJT` (a US
+    /// station operating from Guantanamo) normalizes to `KG4` and does not.
+    /// `KG44WW`, a special-event call, has a digit in its suffix and does not.
+    /// The same rule as dxca's `is_us_kg4` (v2.22.1 for 2×3, v2.26.1 for 2×1).
+    static func isUSKG4(_ cleanCall: String) -> Bool {
+        guard cleanCall.hasPrefix("KG4"), cleanCall.count == 4 || cleanCall.count == 6 else {
+            return false
+        }
+        return cleanCall.dropFirst(3).allSatisfy { $0.isASCII && $0.isUppercase }
     }
 
     // MARK: - Callsign normalization
