@@ -25,7 +25,7 @@ a 403) were both worth fixing in the fallback. v1.8.6 adds the update
 check shared by all five VU2CPL Swift apps. The release pipeline
 (`./notarize.sh`) remains fully scripted, fixed for Swift 6.4 on 2026-10-09.
 
-**Last updated:** 2026-12-15 (v1.8.12 released: cty.xml refreshes itself weekly; the installed app is still 1.8.11)
+**Last updated:** 2026-12-15 (v1.8.12 released and verified: cty.xml refreshes itself weekly; not installed, /Applications holds 1.8.11)
 **Repo:** https://github.com/vu2cpl/DXClusterAggregator-macOS (branch: `main`)
 
 ---
@@ -319,6 +319,25 @@ committed to the repo (see conventions below).
 
 ## Recent history
 
+- **2026-12-15 — v1.8.12 released** (notarized + stapled, universal),
+  carrying the entry below. Manoj: *"Merge and release"*.
+  https://github.com/vu2cpl/DXClusterAggregator-macOS/releases/tag/v1.8.12 —
+  asset `DXClusterAggregator-1.8.12-notarized-universal.zip` (2,117,068
+  bytes), SHA-256
+  `4b1a418732cfb41e56206e079c055934949f29fe3e0b1e290001d86007fb62ff`.
+  - Footer, `generate_manual.py` (PDF regenerated with Homebrew
+    `python3.11`, plus a sentence on the automatic country-file refresh)
+    and the README's `Info.plist` example bumped first. Release commit
+    `d5d7a80`, annotated tag `v1.8.12`, both pushed.
+  - `./notarize.sh 1.8.12` ran clean first time: SDK 27.2, `minos 14.0`,
+    both slices, notary `Accepted` (`dfc35d70…`), stapled. The built-in key
+    was cleared again afterwards (`BuiltInCredentials.swift` matches git).
+  - The asset was downloaded back and checked: sha256 equal, `codesign
+    --strict`, `spctl` (Notarized Developer ID), `stapler validate`,
+    `x86_64 arm64`, version 1.8.12, binary identical to the build.
+    `releases/latest` answers v1.8.12.
+  - **Not installed**: `/Applications` still holds 1.8.11. The cached
+    cty.xml on this Mac is already current (the verification run fetched it).
 - **2026-12-15 (released in v1.8.12) — cty.xml refreshes itself weekly.**
   Merged as #6 (squash `fc87f6b`) on Manoj's *"Merge and release"*.
   Manoj: *"check the swift app's cty file too"*, after checking dxca's for
