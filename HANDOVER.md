@@ -319,6 +319,24 @@ committed to the repo (see conventions below).
 
 ## Recent history
 
+- **2026-12-15 (unreleased, PR open) — the LoTW users list refreshes itself
+  weekly.** Manoj: *"check the lotw users file too"*, after the cty.xml fix.
+  Every dxca box had a list under a week old. This app's
+  `lotw-users.txt` was from 2026-08-24 (234,467 users against 239,091 live).
+  Like cty.xml, it came only with the **Refresh LoTW users** button.
+  - `LoTWDatabase.refreshIfStale` fetches the list when `lastRefresh`
+    (from `lotw-meta.json`) is missing or ≥ 7 days old. `ContentView` calls
+    it at launch and on the same 6-hourly timer as cty.xml (renamed
+    `dataFileTimer`), then re-marks the spots on screen. It is skipped while
+    **Mark LoTW users** is off, since the marks are the list's only use.
+  - `refresh(url:)` now returns whether it loaded and **parses before it
+    writes**. Before, an error page or empty body was written over the cache
+    and loaded as 0 users, wiping every mark until the next good refresh.
+  - Checked: `swift build` and `swift build -c release` clean. A scratch
+    driver checked the staleness boundaries, showed that an empty source
+    keeps the cached 234,467, then fetched ARRL's live list (239,091; VU2CPL
+    present) and skipped on the second call. **That run replaced this Mac's
+    cached list with the current one.**
 - **2026-12-15 — v1.8.12 released** (notarized + stapled, universal),
   carrying the entry below. Manoj: *"Merge and release"*.
   https://github.com/vu2cpl/DXClusterAggregator-macOS/releases/tag/v1.8.12 —

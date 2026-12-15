@@ -1233,8 +1233,9 @@ def build_content():
         "to use ARRL Logbook of The World. The LoTW user list is downloaded from ARRL "
         "(default URL https://lotw.arrl.org/lotw-user-activity.csv) via the <b>Refresh "
         "LoTW users</b> button in the ClubLog section. The list is cached locally and reused "
-        "across app launches. Toggle <b>Mark LoTW users</b> to show or hide the marker "
-        "without losing the database.",
+        "across app launches, and refreshed by itself at launch and whenever it is a week old "
+        "(while <b>Mark LoTW users</b> is on). Toggle <b>Mark LoTW users</b> to show or hide "
+        "the marker without losing the database.",
         styles['Body']
     ))
 
