@@ -318,6 +318,23 @@ committed to the repo (see conventions below).
 
 ## Recent history
 
+- **2026-12-15 — v1.8.11 released** (notarized + stapled, universal),
+  carrying the entry below. Manoj: *"merge and release"*.
+  https://github.com/vu2cpl/DXClusterAggregator-macOS/releases/tag/v1.8.11 —
+  asset `DXClusterAggregator-1.8.11-notarized-universal.zip` (2,109,393
+  bytes), SHA-256
+  `1a7f0c454439350a304899cdd49262f9bb0b05442cebba11b9ce29bee4e63610`.
+  - Footer, `generate_manual.py` (PDF regenerated with Homebrew
+    `python3.11`, the one with reportlab; 3.14 is gone) and the README's
+    `Info.plist` example bumped first. Release commit `41d169e`, annotated
+    tag `v1.8.11`, both pushed.
+  - `./notarize.sh 1.8.11` ran clean first time: SDK 27.2, `minos 14.0`,
+    both slices, notary `Accepted` (`a6ca980f…`), stapled.
+  - The asset was downloaded back and checked: sha256 equal, `codesign
+    --strict`, `spctl` (Notarized Developer ID), `stapler validate`,
+    `x86_64 arm64`, version 1.8.11, binary identical to the build.
+    `releases/latest` answers v1.8.11.
+  - **Not installed** in /Applications; that copy is still 1.8.10.
 - **2026-12-15 (released in v1.8.11) — KG4 2×1 and 2×3 calls are the USA,
   not Guantanamo Bay.** Merged as #5 (squash `1b6784b`) on Manoj's *"merge
   and release"*. Manoj: *"fix the swift app too"*, after dxca
