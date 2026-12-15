@@ -4,14 +4,14 @@ Cold-start doc for picking this project back up. If you read only one file
 to get oriented, read this one. Pairs with `README.md` (end-user facing) and
 the in-app About line.
 
-**Current version:** v1.8.12 (2026-12-15 — cty.xml refreshes itself at
-launch and weekly; v1.8.11 the same day: a `KG4` 2×1 or 2×3 call is the
+**Current version:** v1.8.13 (2026-12-15 — the LoTW users list refreshes
+itself at launch and weekly; v1.8.12 the same day did the same for cty.xml; v1.8.11 the same day: a `KG4` 2×1 or 2×3 call is the
 USA, not Guantanamo Bay; v1.8.10 on 2026-11-15: no callsign starts with Q, so
 free text like `QSLCARD73` is never relayed as a call; v1.8.9 on 2026-10-28:
 a spot with no callsign is never
 rebroadcast as `UNKNOWN`, from a decoder or a cluster node; v1.8.8 on
 2026-10-20 stopped spotting the station a hashed caller was calling; v1.8.7 on
-2026-10-09 put the cluster line in RBN Aggregator's shape). v1.8.12 is
+2026-10-09 put the cluster line in RBN Aggregator's shape). v1.8.12 is still the one
 installed at `/Applications/DXClusterAggregator.app` (not running — it stays closed while a
 dxca instance holds the same ports).
 · **SHELVED / MAINTENANCE MODE** — superseded by DXCA 2.0 (`vu2cpl/dxca`),
@@ -25,7 +25,7 @@ a 403) were both worth fixing in the fallback. v1.8.6 adds the update
 check shared by all five VU2CPL Swift apps. The release pipeline
 (`./notarize.sh`) remains fully scripted, fixed for Swift 6.4 on 2026-10-09.
 
-**Last updated:** 2026-12-15 (v1.8.12 released and installed: cty.xml refreshes itself weekly)
+**Last updated:** 2026-12-15 (v1.8.13 released: the LoTW users list refreshes itself weekly; the installed app is still 1.8.12)
 **Repo:** https://github.com/vu2cpl/DXClusterAggregator-macOS (branch: `main`)
 
 ---
@@ -319,8 +319,9 @@ committed to the repo (see conventions below).
 
 ## Recent history
 
-- **2026-12-15 (unreleased, PR open) — the LoTW users list refreshes itself
-  weekly.** Manoj: *"check the lotw users file too"*, after the cty.xml fix.
+- **2026-12-15 (released in v1.8.13) — the LoTW users list refreshes itself
+  weekly.** Merged as #7 (squash `24af5cf`) on Manoj's *"Yes, wire it up"*
+  to *"…as v1.8.13?"*. Manoj: *"check the lotw users file too"*, after the cty.xml fix.
   Every dxca box had a list under a week old. This app's
   `lotw-users.txt` was from 2026-08-24 (234,467 users against 239,091 live).
   Like cty.xml, it came only with the **Refresh LoTW users** button.
