@@ -231,7 +231,7 @@ def build_cover():
     elements.append(Spacer(1, 8 * mm))
     elements.append(Paragraph("User Manual", styles['CoverSubtitle']))
     elements.append(Spacer(1, 4 * mm))
-    elements.append(Paragraph("Version 1.8.11", styles['CoverVersion']))
+    elements.append(Paragraph("Version 1.8.12", styles['CoverVersion']))
     elements.append(Spacer(1, 30 * mm))
 
     elements.append(Paragraph("Aggregate FT8/FT4 spots from multiple WSJT-X/JTDX instances", styles['Credits']))
@@ -457,7 +457,7 @@ def build_content():
         ['CFBundleName', 'DXClusterAggregator'],
         ['CFBundleDisplayName', 'DX Cluster Aggregator'],
         ['CFBundleIdentifier', 'com.vu2cpl.dxclusteraggregator'],
-        ['CFBundleVersion', '1.8.11'],
+        ['CFBundleVersion', '1.8.12'],
         ['CFBundleExecutable', 'DXClusterAggregator'],
         ['CFBundlePackageType', 'APPL'],
         ['CFBundleIconFile', 'AppIcon'],
@@ -978,7 +978,9 @@ def build_content():
         "The downloaded data is cached locally at "
         "~/Library/Application Support/DXClusterAggregator/ so the app loads instantly on next "
         "launch without re-downloading. You should refresh periodically (e.g. after each logging "
-        "session) to keep the worked-status data up to date.",
+        "session) to keep the worked-status data up to date. The country file alone also "
+        "refreshes itself: at launch, and whenever the cached copy is a week old, the app "
+        "fetches a new one without touching your log.",
         styles['Body']
     ))
 

@@ -4,13 +4,14 @@ Cold-start doc for picking this project back up. If you read only one file
 to get oriented, read this one. Pairs with `README.md` (end-user facing) and
 the in-app About line.
 
-**Current version:** v1.8.11 (2026-12-15 — a `KG4` 2×1 or 2×3 call is the
+**Current version:** v1.8.12 (2026-12-15 — cty.xml refreshes itself at
+launch and weekly; v1.8.11 the same day: a `KG4` 2×1 or 2×3 call is the
 USA, not Guantanamo Bay; v1.8.10 on 2026-11-15: no callsign starts with Q, so
 free text like `QSLCARD73` is never relayed as a call; v1.8.9 on 2026-10-28:
 a spot with no callsign is never
 rebroadcast as `UNKNOWN`, from a decoder or a cluster node; v1.8.8 on
 2026-10-20 stopped spotting the station a hashed caller was calling; v1.8.7 on
-2026-10-09 put the cluster line in RBN Aggregator's shape). v1.8.11 is
+2026-10-09 put the cluster line in RBN Aggregator's shape). v1.8.11 is still the one
 installed at `/Applications/DXClusterAggregator.app` (not running — it stays closed while a
 dxca instance holds the same ports).
 · **SHELVED / MAINTENANCE MODE** — superseded by DXCA 2.0 (`vu2cpl/dxca`),
@@ -24,7 +25,7 @@ a 403) were both worth fixing in the fallback. v1.8.6 adds the update
 check shared by all five VU2CPL Swift apps. The release pipeline
 (`./notarize.sh`) remains fully scripted, fixed for Swift 6.4 on 2026-10-09.
 
-**Last updated:** 2026-12-15 (cty.xml weekly self-refresh, PR open; v1.8.11 released and installed: KG4 2×1 / 2×3 calls are the USA)
+**Last updated:** 2026-12-15 (v1.8.12 released: cty.xml refreshes itself weekly; the installed app is still 1.8.11)
 **Repo:** https://github.com/vu2cpl/DXClusterAggregator-macOS (branch: `main`)
 
 ---
@@ -318,7 +319,8 @@ committed to the repo (see conventions below).
 
 ## Recent history
 
-- **2026-12-15 (unreleased, PR open) — cty.xml refreshes itself weekly.**
+- **2026-12-15 (released in v1.8.12) — cty.xml refreshes itself weekly.**
+  Merged as #6 (squash `fc87f6b`) on Manoj's *"Merge and release"*.
   Manoj: *"check the swift app's cty file too"*, after checking dxca's for
   the KG4R alert. The cached `cty.xml` here was Club Log's 2026-08-23
   file, 16 weeks old: 31,355 exceptions against the live file's 31,859.
@@ -344,7 +346,7 @@ committed to the repo (see conventions below).
     loaded Club Log's 2026-12-14 file (31,859 exceptions), skipped on the
     second call, and still resolved KG4R → USA, KG4AB → Guantanamo and
     KG4TJS → Alaska. **That run replaced this Mac's cached cty.xml with the
-    current one.** The installed v1.8.11 does not have the timer.
+    current one.**
 - **2026-12-15 — v1.8.11 released** (notarized + stapled, universal),
   carrying the entry below. Manoj: *"merge and release"*.
   https://github.com/vu2cpl/DXClusterAggregator-macOS/releases/tag/v1.8.11 —

@@ -207,7 +207,7 @@ struct ContentView: View {
             }
             .help("Collapse the settings panel for more space")
 
-            Text("v1.8.11 (macOS)")
+            Text("v1.8.12 (macOS)")
                 .font(.caption)
                 .foregroundColor(.secondary)
         }
