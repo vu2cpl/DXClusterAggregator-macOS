@@ -11,7 +11,7 @@ free text like `QSLCARD73` is never relayed as a call; v1.8.9 on 2026-10-28:
 a spot with no callsign is never
 rebroadcast as `UNKNOWN`, from a decoder or a cluster node; v1.8.8 on
 2026-10-20 stopped spotting the station a hashed caller was calling; v1.8.7 on
-2026-10-09 put the cluster line in RBN Aggregator's shape). v1.8.12 is still the one
+2026-10-09 put the cluster line in RBN Aggregator's shape). v1.8.13 is the one
 installed at `/Applications/DXClusterAggregator.app` (not running — it stays closed while a
 dxca instance holds the same ports).
 · **SHELVED / MAINTENANCE MODE** — superseded by DXCA 2.0 (`vu2cpl/dxca`),
@@ -25,7 +25,7 @@ a 403) were both worth fixing in the fallback. v1.8.6 adds the update
 check shared by all five VU2CPL Swift apps. The release pipeline
 (`./notarize.sh`) remains fully scripted, fixed for Swift 6.4 on 2026-10-09.
 
-**Last updated:** 2026-12-15 (v1.8.13 released and verified: the LoTW users list refreshes itself weekly; not installed, /Applications holds 1.8.12)
+**Last updated:** 2026-12-15 (v1.8.13 released and verified: the LoTW users list refreshes itself weekly; installed in /Applications)
 **Repo:** https://github.com/vu2cpl/DXClusterAggregator-macOS (branch: `main`)
 
 ---
@@ -335,7 +335,11 @@ committed to the repo (see conventions below).
     --strict`, `spctl` (Notarized Developer ID), `stapler validate`,
     `x86_64 arm64`, version 1.8.13, binary identical to the build.
     `releases/latest` answers v1.8.13.
-  - **Not installed**: `/Applications` holds 1.8.12.
+  - **Installed** the same day on Manoj's *"Yes, install it"*: 1.8.12 moved
+    to `~/.Trash/DXClusterAggregator-1.8.12.app`, the zip `ditto`-extracted
+    to `/Applications`. The installed copy is 1.8.13, `spctl` accepts it
+    (Notarized Developer ID), `codesign --strict --deep` and `stapler
+    validate` pass, `x86_64 arm64`. Left not running.
 - **2026-12-15 (released in v1.8.13) — the LoTW users list refreshes itself
   weekly.** Merged as #7 (squash `24af5cf`) on Manoj's *"Yes, wire it up"*
   to *"…as v1.8.13?"*. Manoj: *"check the lotw users file too"*, after the cty.xml fix.
