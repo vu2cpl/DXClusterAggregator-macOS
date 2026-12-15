@@ -136,6 +136,7 @@ struct ContentView: View {
             clubLogClient.loadCachedData()
             lotwDB.loadCached()
             refreshCountryFileIfStale()
+            refreshLoTWIfStale()
             if settings.notifications.systemEnabled {
                 SystemNotifier.requestAuthorizationIfNeeded()
             }
@@ -151,15 +152,18 @@ struct ContentView: View {
         }
         // Periodic prune for auto-clear (fires every 30s when enabled)
         .onReceive(autoClearTimer) { _ in pruneOldSpots() }
-        .onReceive(countryFileTimer) { _ in refreshCountryFileIfStale() }
+        .onReceive(dataFileTimer) { _ in
+            refreshCountryFileIfStale()
+            refreshLoTWIfStale()
+        }
     }
 
     private let autoClearTimer = Timer.publish(every: 30, on: .main, in: .common).autoconnect()
 
-    /// Checks cty.xml's age every 6 h; it downloads only once the file is a
-    /// week old. A short tick, so an app left running for weeks still
+    /// Checks the age of cty.xml and the LoTW users list every 6 h; each
+    /// downloads only once it is a week old. A short tick, so an app left running for weeks still
     /// refreshes and a failed attempt is retried the same day.
-    private let countryFileTimer = Timer.publish(every: 6 * 60 * 60, on: .main, in: .common)
+    private let dataFileTimer = Timer.publish(every: 6 * 60 * 60, on: .main, in: .common)
         .autoconnect()
 
     private func refreshCountryFileIfStale() {
@@ -759,13 +763,27 @@ struct ContentView: View {
         let url = settings.clubLog.lotwUsersURL
         Task {
             await lotwDB.refresh(url: url)
-            // After refresh, re-mark existing spots in place
-            await MainActor.run {
-                for i in spots.indices {
-                    if let call = spots[i].dxCallsign {
-                        spots[i].isLoTWUser = lotwDB.isUser(call)
-                    }
-                }
+            remarkLoTWUsers()
+        }
+    }
+
+    /// The automatic weekly fetch. Skipped while "Mark LoTW users" is off:
+    /// the marks are the list's only use, so there is nothing to keep fresh.
+    private func refreshLoTWIfStale() {
+        guard settings.clubLog.markLoTWUsers else { return }
+        let url = settings.clubLog.lotwUsersURL
+        Task {
+            if await lotwDB.refreshIfStale(url: url) {
+                remarkLoTWUsers()
+            }
+        }
+    }
+
+    /// Re-mark the spots already in the table after a new list loads.
+    private func remarkLoTWUsers() {
+        for i in spots.indices {
+            if let call = spots[i].dxCallsign {
+                spots[i].isLoTWUser = lotwDB.isUser(call)
             }
         }
     }

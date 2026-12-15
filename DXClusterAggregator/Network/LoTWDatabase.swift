@@ -76,14 +76,42 @@ final class LoTWDatabase: ObservableObject {
 
     // MARK: - Refresh
 
+    /// How old the list may get before the app fetches it again on its own.
+    /// Weekly, dxca's `lotw_refresh_days = 7`. Before 2026-12-15 only the
+    /// Refresh button fetched it, so on this Mac the list sat at 2026-08-24
+    /// for 16 weeks, about 4,300 users short of the live file: stations that
+    /// use LoTW, shown as if they did not.
+    static let maxAge: TimeInterval = 7 * 24 * 60 * 60
+
+    /// True when there is no successful download on record or the last one is
+    /// at least `maxAge` old. Judged by `lastRefresh` from `lotw-meta.json`,
+    /// which only a download that parsed to at least one user writes.
+    static func isStale(lastRefresh: Date?, now: Date) -> Bool {
+        guard let lastRefresh else { return true }
+        return now.timeIntervalSince(lastRefresh) >= maxAge
+    }
+
+    /// Fetch the list when it is stale. Called at launch and on a timer, so it
+    /// stays quiet when there is nothing to do: no URL, a refresh already
+    /// running, or a fresh list. Returns true when a new list was loaded, so
+    /// the caller can re-mark the spots it holds.
+    func refreshIfStale(url urlString: String, now: Date = Date()) async -> Bool {
+        let trimmed = urlString.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty, !isRefreshing,
+              Self.isStale(lastRefresh: lastRefresh, now: now) else { return false }
+        return await refresh(url: trimmed)
+    }
+
     /// Load the LoTW users list from the given URL. Supports http://, https://,
     /// and file:// schemes. A plain filesystem path also works (it's treated as
-    /// a file:// URL).
-    func refresh(url urlString: String) async {
+    /// a file:// URL). Returns true when a list with at least one user was
+    /// loaded.
+    @discardableResult
+    func refresh(url urlString: String) async -> Bool {
         let trimmed = urlString.trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty else {
             statusMessage = "LoTW URL is empty"
-            return
+            return false
         }
 
         // Allow the user to paste a local filesystem path directly.
@@ -96,7 +124,7 @@ final class LoTWDatabase: ObservableObject {
         }()
         guard let url = resolved else {
             statusMessage = "Invalid LoTW URL / path"
-            return
+            return false
         }
 
         isRefreshing = true
@@ -116,34 +144,38 @@ final class LoTWDatabase: ObservableObject {
                 let (downloaded, response) = try await URLSession.shared.data(for: req)
                 if let http = response as? HTTPURLResponse, http.statusCode != 200 {
                     statusMessage = "LoTW HTTP \(http.statusCode)"
-                    return
+                    return false
                 }
                 data = downloaded
             }
 
-            try data.write(to: rawPath)
-
             guard let text = String(data: data, encoding: .utf8)
                 ?? String(data: data, encoding: .isoLatin1) else {
                 statusMessage = "LoTW file not text-decodable"
-                return
+                return false
             }
 
-            users = Self.parseUsers(text)
-            userCount = users.count
-            lastRefresh = Date()
-
-            if userCount == 0 {
+            // Parse before replacing anything. An error page or an empty body
+            // used to be written over the cached file and loaded as 0 users,
+            // wiping every LoTW mark until the next good refresh.
+            let parsed = Self.parseUsers(text)
+            guard !parsed.isEmpty else {
                 statusMessage = "LoTW parse: 0 users - wrong URL/format?"
-                return
+                return false
             }
+            try data.write(to: rawPath)
+            users = parsed
+            userCount = users.count
+            let now = Date()
+            lastRefresh = now
 
-            let meta = Meta(lastRefresh: Date(), userCount: userCount)
+            let meta = Meta(lastRefresh: now, userCount: userCount)
             if let metaData = try? JSONEncoder().encode(meta) {
                 try? metaData.write(to: metaPath)
             }
 
             updateStatusText()
+            return true
         } catch {
             let ns = error as NSError
             if ns.domain == NSURLErrorDomain, ns.code == NSURLErrorServerCertificateUntrusted ||
@@ -152,6 +184,7 @@ final class LoTWDatabase: ObservableObject {
             } else {
                 statusMessage = "LoTW failed: \(error.localizedDescription)"
             }
+            return false
         }
     }
 
