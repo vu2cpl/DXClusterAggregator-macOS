@@ -135,6 +135,7 @@ struct ContentView: View {
         .onAppear {
             clubLogClient.loadCachedData()
             lotwDB.loadCached()
+            refreshCountryFileIfStale()
             if settings.notifications.systemEnabled {
                 SystemNotifier.requestAuthorizationIfNeeded()
             }
@@ -150,9 +151,24 @@ struct ContentView: View {
         }
         // Periodic prune for auto-clear (fires every 30s when enabled)
         .onReceive(autoClearTimer) { _ in pruneOldSpots() }
+        .onReceive(countryFileTimer) { _ in refreshCountryFileIfStale() }
     }
 
     private let autoClearTimer = Timer.publish(every: 30, on: .main, in: .common).autoconnect()
+
+    /// Checks cty.xml's age every 6 h; it downloads only once the file is a
+    /// week old. A short tick, so an app left running for weeks still
+    /// refreshes and a failed attempt is retried the same day.
+    private let countryFileTimer = Timer.publish(every: 6 * 60 * 60, on: .main, in: .common)
+        .autoconnect()
+
+    private func refreshCountryFileIfStale() {
+        Task {
+            if await clubLogClient.refreshCountryFileIfStale(config: settings.clubLog) {
+                reclassifyAllSpots()
+            }
+        }
+    }
 
     /// Drop spots older than the user's configured retention window.
     /// No-op when autoClearMinutes is 0. Pruned spots are appended to the

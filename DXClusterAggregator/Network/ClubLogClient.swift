@@ -79,38 +79,7 @@ class ClubLogClient: ObservableObject {
         // 1. Download cty.xml. The app ships with a ClubLog developer key, so
         //    this needs nothing from the user; a key typed into Settings
         //    overrides the built-in one.
-        let apiKey = config.effectiveAPIKey
-        if ClubLogRejection.isRejected(.ctyAPIKey, credentials: [apiKey]) {
-            // Already 403'd. Sending it again is useless and is what gets a
-            // host firewalled, so stop here rather than at ClubLog.
-            statusMessage = "ClubLog rejected this API key - enter a different one under Advanced"
-            return
-        }
-        if !apiKey.isEmpty {
-            statusMessage = "Downloading country file..."
-            do {
-                let ctyData = try await downloadCTY(apiKey: apiKey)
-                try ctyData.write(to: ctyPath)
-                ClubLogRejection.clear(.ctyAPIKey)
-
-                let parser = CTYParser()
-                if parser.parse(data: ctyData) {
-                    resolver.load(entities: parser.entities, rules: parser.prefixRules)
-                } else {
-                    statusMessage = "CTY parse failed"
-                }
-            } catch let error as ClubLogError where error.isForbidden {
-                ClubLogRejection.record(.ctyAPIKey, credentials: [apiKey])
-                statusMessage = "ClubLog rejected the API key (403) - it will not be retried "
-                    + "until you change it under Advanced"
-                return
-            } catch {
-                statusMessage = "CTY download failed: \(error.localizedDescription)"
-                return
-            }
-        } else {
-            statusMessage = "Note: no API key available - skipping country file"
-        }
+        guard await downloadCountryFile(apiKey: config.effectiveAPIKey) != .stop else { return }
 
         // 2. Download ADIF log (requires callsign + email + app password)
         guard !config.callsign.isEmpty, !config.email.isEmpty, !config.appPassword.isEmpty else {
@@ -202,6 +171,89 @@ class ClubLogClient: ObservableObject {
         } catch {
             statusMessage = "Log download failed: \(error.localizedDescription)"
         }
+    }
+
+    // MARK: - Country file
+
+    /// How old the cached cty.xml may get before the app fetches a new one on
+    /// its own. Weekly, the same cadence as dxca's `cty_refresh_days = 7`.
+    /// Before 2026-12-15 cty.xml came only with the manual "Refresh from ClubLog"
+    /// button, so on this Mac it sat at 2026-08-23 for 16 weeks and missed
+    /// 504 exceptions (new DXpeditions and special-event calls) — each one a
+    /// spot resolved by bare prefix, i.e. a wrong entity or a false alert.
+    static let countryFileMaxAge: TimeInterval = 7 * 24 * 60 * 60
+
+    /// True when the cached cty.xml is missing or at least `countryFileMaxAge`
+    /// old. Age is the file's modification time, which only a download that
+    /// parsed can set (`downloadCountryFile` writes after parsing), so a
+    /// truncated or HTML error body never counts as a fresh file.
+    static func countryFileIsStale(modified: Date?, now: Date) -> Bool {
+        guard let modified else { return true }
+        return now.timeIntervalSince(modified) >= countryFileMaxAge
+    }
+
+    enum CountryFileOutcome { case loaded, skipped, stop }
+
+    /// Download, parse and install cty.xml. `.stop` means the caller must not
+    /// go on to the log: a 403 (latched, never retried — retrying a rejected
+    /// key is what gets a host firewalled) or a failed download.
+    private func downloadCountryFile(apiKey: String) async -> CountryFileOutcome {
+        if ClubLogRejection.isRejected(.ctyAPIKey, credentials: [apiKey]) {
+            statusMessage = "ClubLog rejected this API key - enter a different one under Advanced"
+            return .stop
+        }
+        guard !apiKey.isEmpty else {
+            statusMessage = "Note: no API key available - skipping country file"
+            return .skipped
+        }
+        statusMessage = "Downloading country file..."
+        do {
+            let ctyData = try await downloadCTY(apiKey: apiKey)
+            ClubLogRejection.clear(.ctyAPIKey)
+
+            let parser = CTYParser()
+            guard parser.parse(data: ctyData) else {
+                // Keep the old file: writing this one would reset its age and
+                // hold off the next automatic attempt for a week.
+                statusMessage = "CTY parse failed"
+                return .skipped
+            }
+            try ctyData.write(to: ctyPath)
+            resolver.load(entities: parser.entities, rules: parser.prefixRules)
+            return .loaded
+        } catch let error as ClubLogError where error.isForbidden {
+            ClubLogRejection.record(.ctyAPIKey, credentials: [apiKey])
+            statusMessage = "ClubLog rejected the API key (403) - it will not be retried "
+                + "until you change it under Advanced"
+            return .stop
+        } catch {
+            statusMessage = "CTY download failed: \(error.localizedDescription)"
+            return .stop
+        }
+    }
+
+    /// Fetch cty.xml alone when the cached copy is stale. Called at launch and
+    /// on a timer. Only the country file: the log download needs the
+    /// operator's ClubLog password and stays on the button. Returns true when
+    /// a new file was loaded, so the caller can reclassify the spots it holds.
+    ///
+    /// The timer that calls this ticks every few hours, not weekly, so a
+    /// failed download (offline at launch) is retried later that day rather
+    /// than a week on; a 403 is latched and never retried.
+    func refreshCountryFileIfStale(config: ClubLogConfig, now: Date = Date()) async -> Bool {
+        // No key (a source build, nothing typed under Advanced): stay quiet
+        // rather than overwrite the status line with a note every tick.
+        guard !isRefreshing, !config.effectiveAPIKey.isEmpty else { return false }
+        let modified = (try? FileManager.default.attributesOfItem(atPath: ctyPath.path))?[
+            .modificationDate] as? Date
+        guard Self.countryFileIsStale(modified: modified, now: now) else { return false }
+
+        isRefreshing = true
+        defer { isRefreshing = false }
+        let outcome = await downloadCountryFile(apiKey: config.effectiveAPIKey)
+        guard outcome == .loaded else { return false }
+        updateStatusText()
+        return true
     }
 
     // MARK: - HTTP downloads
