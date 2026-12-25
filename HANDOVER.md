@@ -12,7 +12,7 @@ free text like `QSLCARD73` is never relayed as a call; v1.8.9 on 2026-10-28:
 a spot with no callsign is never
 rebroadcast as `UNKNOWN`, from a decoder or a cluster node; v1.8.8 on
 2026-10-20 stopped spotting the station a hashed caller was calling; v1.8.7 on
-2026-10-09 put the cluster line in RBN Aggregator's shape). v1.8.13 is the one
+2026-10-09 put the cluster line in RBN Aggregator's shape). v1.8.14 is the one
 installed at `/Applications/DXClusterAggregator.app` (not running — it stays closed while a
 dxca instance holds the same ports).
 · **SHELVED / MAINTENANCE MODE** — superseded by DXCA 2.0 (`vu2cpl/dxca`),
@@ -26,7 +26,7 @@ a 403) were both worth fixing in the fallback. v1.8.6 adds the update
 check shared by all five VU2CPL Swift apps. The release pipeline
 (`./notarize.sh`) remains fully scripted, fixed for Swift 6.4 on 2026-10-09.
 
-**Last updated:** 2026-12-25 (v1.8.14 released and verified: a call with a slash is placed where the station is; not installed, /Applications has v1.8.13)
+**Last updated:** 2026-12-25 (v1.8.14 released and verified: a call with a slash is placed where the station is; installed in /Applications)
 **Repo:** https://github.com/vu2cpl/DXClusterAggregator-macOS (branch: `main`)
 
 ---
@@ -335,7 +335,12 @@ committed to the repo (see conventions below).
     --strict`, `spctl` (Notarized Developer ID), `stapler validate`,
     `x86_64 arm64`, version 1.8.14, binary identical to the build.
     `releases/latest` answers v1.8.14.
-  - **Not installed and not launched.** `/Applications` still has 1.8.13.
+  - **Installed by Claude on Manoj's word** (*"Yes, install it"*). The app
+    was not running; 1.8.13 went to the Trash as
+    `DXClusterAggregator-1.8.13.app` (recoverable), and the verified zip was
+    extracted with `ditto`. The installed copy is 1.8.14, `spctl` accepts it
+    (Notarized Developer ID), its binary is byte-identical to the release
+    build, and it was left not running. It has not been launched.
 - **2026-12-25 (released in v1.8.14) — calls with a slash are placed where the
   station is.** Merged as #8 (squash `c0d80ee`) on Manoj's *"Merge and
   release"*. Manoj: *"fix the swift app too"*, after dxca v2.26.2 and
