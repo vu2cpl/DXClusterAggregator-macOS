@@ -319,6 +319,27 @@ committed to the repo (see conventions below).
 
 ## Recent history
 
+- **2026-12-25 (not released yet) — calls with a slash are placed where the
+  station is.** Manoj: *"fix the swift app too"*, after dxca v2.26.2 and
+  v2.26.3. The same three faults, all in `DXCCResolver`:
+  - `W1AW/4AL` was Mexico (`4A`). New `usAreaState`: a US call plus an area
+    digit and a state of that area is that US call area.
+  - `K1ABC/P4` was the USA. A suffix of one letter and one digit is now the
+    location when a loaded prefix matches it; `/4` and `/1M` are still
+    dropped.
+  - Club Log exceptions with a slash never matched, because the call was
+    normalized before the lookup. New `place`, used by `resolve` and
+    `isNonDXOperation`, looks the whole call up first. The suffix rule needs
+    it: `VE2EDK/Z2` is listed as Canada.
+  - Checked: `swift build` clean. A scratch driver ran 112,905 calls (every
+    call in Club Log's exceptions, plus all two-character and digit + two
+    letter suffixes on six base calls, both ways round) through this resolver
+    and dxca v2.26.3's, on the 2026-12-14 cty.xml: 4,026 differed before,
+    none now. Of the 1,766 active slashed exceptions, 199 were right before
+    and all are now. No test target in the package.
+  - Trade-off, as in dxca: a two-character suffix that is not a location but
+    looks like one is read as a country (`/2M` for the band is Scotland).
+  - The manual says nothing about slashed calls, so it is unchanged.
 - **2026-12-15 — v1.8.13 released** (notarized + stapled, universal),
   carrying the entry below.
   https://github.com/vu2cpl/DXClusterAggregator-macOS/releases/tag/v1.8.13 —
