@@ -4,7 +4,8 @@ Cold-start doc for picking this project back up. If you read only one file
 to get oriented, read this one. Pairs with `README.md` (end-user facing) and
 the in-app About line.
 
-**Current version:** v1.8.13 (2026-12-15 — the LoTW users list refreshes
+**Current version:** v1.8.14 (2026-12-25 — a call with a slash is placed where
+the station is; v1.8.13 on 2026-12-15: the LoTW users list refreshes
 itself at launch and weekly; v1.8.12 the same day did the same for cty.xml; v1.8.11 the same day: a `KG4` 2×1 or 2×3 call is the
 USA, not Guantanamo Bay; v1.8.10 on 2026-11-15: no callsign starts with Q, so
 free text like `QSLCARD73` is never relayed as a call; v1.8.9 on 2026-10-28:
@@ -319,8 +320,9 @@ committed to the repo (see conventions below).
 
 ## Recent history
 
-- **2026-12-25 (not released yet) — calls with a slash are placed where the
-  station is.** Manoj: *"fix the swift app too"*, after dxca v2.26.2 and
+- **2026-12-25 (released in v1.8.14) — calls with a slash are placed where the
+  station is.** Merged as #8 (squash `c0d80ee`) on Manoj's *"Merge and
+  release"*. Manoj: *"fix the swift app too"*, after dxca v2.26.2 and
   v2.26.3. The same three faults, all in `DXCCResolver`:
   - `W1AW/4AL` was Mexico (`4A`). New `usAreaState`: a US call plus an area
     digit and a state of that area is that US call area.
