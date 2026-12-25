@@ -26,7 +26,7 @@ a 403) were both worth fixing in the fallback. v1.8.6 adds the update
 check shared by all five VU2CPL Swift apps. The release pipeline
 (`./notarize.sh`) remains fully scripted, fixed for Swift 6.4 on 2026-10-09.
 
-**Last updated:** 2026-12-15 (v1.8.13 released and verified: the LoTW users list refreshes itself weekly; installed in /Applications)
+**Last updated:** 2026-12-25 (v1.8.14 released and verified: a call with a slash is placed where the station is; not installed, /Applications has v1.8.13)
 **Repo:** https://github.com/vu2cpl/DXClusterAggregator-macOS (branch: `main`)
 
 ---
@@ -320,6 +320,22 @@ committed to the repo (see conventions below).
 
 ## Recent history
 
+- **2026-12-25 — v1.8.14 released** (notarized + stapled, universal),
+  carrying the entry below. Manoj: *"Merge and release"*.
+  https://github.com/vu2cpl/DXClusterAggregator-macOS/releases/tag/v1.8.14 —
+  asset `DXClusterAggregator-1.8.14-notarized-universal.zip` (2,132,559
+  bytes), SHA-256
+  `472bf76a392e9623ec3a0c8b736a4dd0e570a23587946178fb9fb0c3b711b3a1`.
+  - Footer, `generate_manual.py` (PDF regenerated with Homebrew
+    `python3.11`) and the README's `Info.plist` example bumped first.
+    Release commit `e800339`, annotated tag `v1.8.14`, both pushed.
+  - `./notarize.sh 1.8.14` ran clean first time: SDK 27.3, `minos 14.0`,
+    both slices, notary `Accepted` (`34e14e98…`), stapled.
+  - The asset was downloaded back and checked: sha256 equal, `codesign
+    --strict`, `spctl` (Notarized Developer ID), `stapler validate`,
+    `x86_64 arm64`, version 1.8.14, binary identical to the build.
+    `releases/latest` answers v1.8.14.
+  - **Not installed and not launched.** `/Applications` still has 1.8.13.
 - **2026-12-25 (released in v1.8.14) — calls with a slash are placed where the
   station is.** Merged as #8 (squash `c0d80ee`) on Manoj's *"Merge and
   release"*. Manoj: *"fix the swift app too"*, after dxca v2.26.2 and
